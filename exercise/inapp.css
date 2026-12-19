@@ -1,0 +1,15 @@
+/* 12-18 inapp.js 的提示畫面（網站的 CSP 不准用頁面裡的 <style>，所以放成檔案） */
+#inapp{position:fixed;inset:0;z-index:9999;background:rgba(8,30,60,.82);display:flex;align-items:center;justify-content:center;padding:16px;
+  font:20px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#1d2b3a}
+#inapp[hidden]{display:none}
+#inapp .card{background:#fff;border-radius:18px;max-width:30rem;width:100%;max-height:100%;overflow:auto;padding:22px 20px 18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#inapp h2{margin:0 0 .4em;font-size:1.3em;color:#0b5394}
+#inapp p{margin:.3em 0}
+#inapp ol{margin:.5em 0 .7em;padding-left:1.4em}
+#inapp li{margin:.25em 0}
+#inapp .go{display:block;text-align:center;background:#0b5394;color:#fff;text-decoration:none;border:0;border-radius:12px;padding:.7em;font:inherit;font-weight:700;width:100%;margin:.5em 0;cursor:pointer}
+#inapp .alt{display:block;text-align:center;background:#eef3f8;color:#0b5394;text-decoration:none;border:0;border-radius:12px;padding:.6em;font:inherit;width:100%;margin:.45em 0;cursor:pointer}
+#inapp .skip{display:block;margin:.8em auto 0;background:none;border:0;color:#5b6b7b;font:inherit;font-size:.85em;text-decoration:underline;cursor:pointer}
+#inapp .ok{color:#1b7a3a;font-size:.9em;min-height:1.4em}
+#inapp .arrow{position:fixed;top:6px;right:14px;color:#ffd84d;font-size:2.4em;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.6);animation:inappb 1s ease-in-out infinite alternate}
+@keyframes inappb{from{transform:translate(0,6px)}to{transform:translate(4px,-2px)}}

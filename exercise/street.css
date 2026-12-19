@@ -1,0 +1,29 @@
+/* 街景踏步試作（2026-12-17）：共用 exercise.css 的字、按鈕、卡片；這裡只放街景畫面 */
+.timesel button { font-size: 1.05rem; }
+.timesel button small { font-size: .85rem; font-weight: 400; opacity: .85; white-space: nowrap; }
+[data-for][hidden] { display: none; }
+#street, #fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* 街景影片只當貼圖用：不能 display:none（有些瀏覽器會停掉解碼），放在畫面外面 */
+.road { position: fixed; left: -4px; top: -4px; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.hdist { margin-left: auto; font-variant-numeric: tabular-nums; }
+.prog { position: absolute; left: 14px; right: 14px; top: 78px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: #ffd400; border-radius: 4px; }
+/* 12-19 右上角速度表（John「右上再提供一個時度表，專業美觀一點」）：深色毛玻璃卡、彩色刻度弧、指針、數字、快慢說法 */
+.gauge { position: absolute; right: 14px; top: 98px; width: clamp(132px, 15vw, 184px); padding: 8px 8px 10px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(24,36,56,.78), rgba(8,14,26,.78)); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 10px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  text-align: center; pointer-events: none; }
+.gauge[hidden] { display: none; }
+.g-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.g-svg .tk { stroke: rgba(255,255,255,.45); stroke-width: 1.3; stroke-linecap: round; }
+.g-svg .tk.big { stroke: rgba(255,255,255,.9); stroke-width: 2.4; }
+.g-svg .tl { fill: rgba(255,255,255,.78); font: 700 12px system-ui, sans-serif; text-anchor: middle; }
+.g-svg .g-num { fill: #fff; font: 800 37px system-ui, sans-serif; text-anchor: middle; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.g-svg .g-unit { fill: rgba(255,255,255,.7); font: 500 11.5px system-ui, sans-serif; text-anchor: middle; letter-spacing: 1px; }
+.g-zone { display: inline-block; margin-top: 2px; padding: 3px 14px; border-radius: 99px; font-size: clamp(.9rem, 1.4vw, 1.08rem); font-weight: 800;
+  color: #0b1626; letter-spacing: 1px; transition: background-color .4s; }
+.g-zone.z0 { background: #9aa7b8; } .g-zone.z1 { background: #38bdf8; } .g-zone.z2 { background: #34d399; }
+.g-zone.z3 { background: #fbbf24; } .g-zone.z4 { background: #f97316; }
+/* ?debug 的數字移到左下，不要蓋住速度表 */
+.stage .debug { right: auto; left: 8px; top: auto; bottom: 64px; }
+.card a { color: var(--navy); }
