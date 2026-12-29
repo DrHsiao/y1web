@@ -1,0 +1,423 @@
+{
+ "v": 1,
+ "moves": [
+  {
+   "id": "stretch-up",
+   "name": "往上伸懶腰",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 3,
+   "launch": "2026-12-11",
+   "cycle": 9.0,
+   "secs": 27,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者坐著動，也能動得好！（6 式坐姿訓練）",
+    "date": "2021-07-12",
+    "url": "https://mohw.gov.tw/cp-2704-61959-1.html",
+    "item": "一、往上伸懶腰"
+   }
+  },
+  {
+   "id": "knee-lift",
+   "name": "坐姿抬起腿",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2026-12-11",
+   "cycle": 13.5,
+   "secs": 27,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者坐著動，也能動得好！（6 式坐姿訓練）",
+    "date": "2021-07-12",
+    "url": "https://mohw.gov.tw/cp-2704-61959-1.html",
+    "item": "四、坐姿抬起腿"
+   }
+  },
+  {
+   "id": "mini-squat",
+   "name": "扶椅微蹲",
+   "posture": "standing",
+   "level": "基礎",
+   "reps": 3,
+   "launch": "2026-12-11",
+   "cycle": 9.0,
+   "secs": 27,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "微蹲（看電視時也可以做）"
+   }
+  },
+  {
+   "id": "side-bend",
+   "name": "左右彎個腰",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2026-12-21",
+   "cycle": 15.5,
+   "secs": 31,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者坐著動，也能動得好！（6 式坐姿訓練）",
+    "date": "2021-07-12",
+    "url": "https://mohw.gov.tw/cp-2704-61959-1.html",
+    "item": "二、左右彎個腰"
+   }
+  },
+  {
+   "id": "comb-hair",
+   "name": "雙手梳梳頭",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 3,
+   "launch": "2026-12-21",
+   "cycle": 9.0,
+   "secs": 27,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者坐著動，也能動得好！（6 式坐姿訓練）",
+    "date": "2021-07-12",
+    "url": "https://mohw.gov.tw/cp-2704-61959-1.html",
+    "item": "三、雙手梳梳頭"
+   }
+  },
+  {
+   "id": "arm-circles",
+   "name": "雙手畫圈圈",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 6,
+   "launch": "2026-12-28",
+   "cycle": 5.0,
+   "secs": 30,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者坐著動，也能動得好！（6 式坐姿訓練）",
+    "date": "2021-07-12",
+    "url": "https://mohw.gov.tw/cp-2704-61959-1.html",
+    "item": "六、雙手畫圈圈"
+   }
+  },
+  {
+   "id": "side-reach",
+   "name": "大展伸手",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2026-12-28",
+   "cycle": 15.5,
+   "secs": 31,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "大展伸手（手冊第 16 頁；改成往旁邊伸，鏡頭才看得到）"
+   }
+  },
+  {
+   "id": "knee-extend",
+   "name": "坐著伸直膝蓋",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2027-01-04",
+   "cycle": 15.0,
+   "secs": 30,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "等待時刻的腳部運動"
+   }
+  },
+  {
+   "id": "waist-twist",
+   "name": "扭扭腰",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 1,
+   "launch": "2027-01-04",
+   "cycle": 29.5,
+   "secs": 30,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "扭扭腰，拿衛生紙"
+   }
+  },
+  {
+   "id": "sit-stand",
+   "name": "站坐慢動作",
+   "posture": "sitstand",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2027-01-11",
+   "cycle": 15.0,
+   "secs": 30,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "站坐，慢動作"
+   }
+  },
+  {
+   "id": "side-leg-raise",
+   "name": "側抬腿",
+   "posture": "standing",
+   "level": "基礎",
+   "reps": 4,
+   "launch": "2027-01-18",
+   "cycle": 7.0,
+   "secs": 28,
+   "source": {
+    "org": "美國國家衰老研究所（NIA）",
+    "title": "Workout to Go（NIH Publication No. 11-4258，2015）",
+    "url": "https://www.govinfo.gov/content/pkg/GOVPUB-HE20-PURL-gpo62941/pdf/GOVPUB-HE20-PURL-gpo62941.pdf",
+    "item": "Side Leg Raise（側抬腿）"
+   }
+  },
+  {
+   "id": "reach-high",
+   "name": "高處尋寶",
+   "posture": "standing",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2027-01-18",
+   "cycle": 15.0,
+   "secs": 30,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "高處尋寶"
+   }
+  },
+  {
+   "id": "one-leg-stand",
+   "name": "金雞獨立",
+   "posture": "standing",
+   "level": "基礎",
+   "reps": 2,
+   "launch": "2027-01-25",
+   "cycle": 14.0,
+   "secs": 28,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "金雞獨立（另參考 NIA《Workout to Go》Stand on One Foot）"
+   }
+  },
+  {
+   "id": "ankle-flex",
+   "name": "腳踝運動",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 1,
+   "launch": "2027-02-08",
+   "cycle": 25.0,
+   "secs": 25,
+   "source": {
+    "org": "美國國家衰老研究所（NIA）",
+    "title": "Workout to Go（NIH Publication No. 11-4258，2015）",
+    "url": "https://www.govinfo.gov/content/pkg/GOVPUB-HE20-PURL-gpo62941/pdf/GOVPUB-HE20-PURL-gpo62941.pdf",
+    "item": "Ankles（腳踝伸展）"
+   }
+  },
+  {
+   "id": "toe-stand",
+   "name": "立正踮腳",
+   "posture": "standing",
+   "level": "基礎",
+   "reps": 5,
+   "launch": "2027-02-08",
+   "cycle": 6.0,
+   "secs": 30,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "立正，向前看齊（踮腳尖站立；另參考 NIA《Workout to Go》Toe Stand）"
+   }
+  },
+  {
+   "id": "overhead-press",
+   "name": "雙手舉過頭",
+   "posture": "seated",
+   "level": "基礎",
+   "reps": 3,
+   "launch": "2027-02-15",
+   "cycle": 10.0,
+   "secs": 30,
+   "source": {
+    "org": "美國國家衰老研究所（NIA）",
+    "title": "Workout to Go（NIH Publication No. 11-4258，2015）",
+    "url": "https://www.govinfo.gov/content/pkg/GOVPUB-HE20-PURL-gpo62941/pdf/GOVPUB-HE20-PURL-gpo62941.pdf",
+    "item": "Overhead Arm Raise（雙手舉過頭）"
+   }
+  },
+  {
+   "id": "side-step",
+   "name": "旁邊跨一步",
+   "posture": "standing",
+   "level": "進階",
+   "reps": 4,
+   "launch": "2027-02-15",
+   "cycle": 7.0,
+   "secs": 28,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "跨步走大路（進階版：向旁側走；改成扶椅背原地往旁邊跨）"
+   }
+  },
+  {
+   "id": "twist-knee",
+   "name": "轉體抬個腿",
+   "posture": "seated",
+   "level": "進階",
+   "reps": 2,
+   "launch": "2027-02-22",
+   "cycle": 16.0,
+   "secs": 32,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者坐著動，也能動得好！（6 式坐姿訓練）",
+    "date": "2021-07-12",
+    "url": "https://mohw.gov.tw/cp-2704-61959-1.html",
+    "item": "五、轉體抬個腿"
+   }
+  },
+  {
+   "id": "deep-squat",
+   "name": "膝下有黃金",
+   "posture": "standing",
+   "level": "進階",
+   "reps": 3,
+   "launch": "2027-03-01",
+   "cycle": 9.0,
+   "secs": 27,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "膝下有黃金（扶著做的基礎版）"
+   }
+  },
+  {
+   "id": "stand-reach",
+   "name": "高抬貴手",
+   "posture": "sitstand",
+   "level": "基礎",
+   "reps": 1,
+   "launch": "2027-03-01",
+   "cycle": 25.0,
+   "secs": 25,
+   "source": {
+    "org": "衛生福利部國民健康署",
+    "title": "長者「動動生活」運動手冊",
+    "url": "https://www.mohw.gov.tw/fp-3569-38873-1.html",
+    "item": "高抬貴手"
+   }
+  }
+ ],
+ "combos": [
+  {
+   "id": "week-1221",
+   "name": "本週組合操",
+   "launch": "2026-12-21",
+   "until": "2026-12-27",
+   "posture": "seated",
+   "gap": 4.0,
+   "secs": 55,
+   "items": [
+    {
+     "id": "comb-hair",
+     "reps": 2
+    },
+    {
+     "id": "side-bend",
+     "reps": 1
+    },
+    {
+     "id": "knee-lift",
+     "reps": 1
+    }
+   ]
+  },
+  {
+   "id": "week-1228",
+   "name": "本週組合操",
+   "launch": "2026-12-28",
+   "until": "2027-01-03",
+   "posture": "seated",
+   "gap": 4.0,
+   "secs": 56,
+   "items": [
+    {
+     "id": "stretch-up",
+     "reps": 2
+    },
+    {
+     "id": "arm-circles",
+     "reps": 3
+    },
+    {
+     "id": "side-reach",
+     "reps": 1
+    }
+   ]
+  },
+  {
+   "id": "warmup-3",
+   "name": "暖身三式",
+   "launch": "2026-12-21",
+   "posture": "seated",
+   "gap": 4.0,
+   "secs": 58,
+   "items": [
+    {
+     "id": "stretch-up",
+     "reps": 2
+    },
+    {
+     "id": "comb-hair",
+     "reps": 2
+    },
+    {
+     "id": "knee-lift",
+     "reps": 1
+    }
+   ]
+  },
+  {
+   "id": "upper-3",
+   "name": "上半身伸展",
+   "launch": "2026-12-28",
+   "posture": "seated",
+   "gap": 4.0,
+   "secs": 57,
+   "items": [
+    {
+     "id": "stretch-up",
+     "reps": 2
+    },
+    {
+     "id": "side-bend",
+     "reps": 1
+    },
+    {
+     "id": "side-reach",
+     "reps": 1
+    }
+   ]
+  }
+ ]
+}

@@ -10,6 +10,17 @@
     var items = Array.prototype.slice.call(document.querySelectorAll(".sb-item"));
     var list = document.getElementById("sb-list"), moreRow = document.getElementById("sb-more-row");
 
+    // 申請流程漫畫（評估「和上面的問答接起來」，12-23 補上）：回答「有身心障礙證明：是」的，第一段（申請證明）先收起來
+    var cert = document.getElementById("flow-cert"), hasCert = document.getElementById("sbf-hascert");
+    function showCert(show) {
+      if (!cert || !hasCert) return;
+      cert.hidden = !show;
+      var next = cert.nextElementSibling;                 // 「接下來：申請助聽器補助」
+      if (next && next.classList.contains("sbf-next")) next.hidden = !show;
+      hasCert.hidden = show;
+    }
+    if (hasCert) document.getElementById("sbf-showcert").addEventListener("click", function () { showCert(true); });
+
     function answer(code) {
       var el = form.querySelector('input[name="' + code + '"]:checked');
       return el ? el.value : "unknown";
@@ -49,6 +60,7 @@
         sub.textContent = "條件和規定常有變動，還是歡迎來電或到門市問問看。";
       }
       moreRow.hidden = !counts.no;
+      showCert(answer("disability") !== "yes");
       document.getElementById("sb-result").scrollIntoView({ behavior: "smooth" });
     });
 

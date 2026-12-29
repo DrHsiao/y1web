@@ -1,0 +1,62 @@
+/* 長者體操試作：字要大、按鈕要大、對比要高（長輩用） */
+:root { --navy: #0b5394; --ink: #1d2733; --muted: #5b6776; --ok: #1e8449; --bg: #f4f1ea; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; font-size: 20px; }
+[hidden] { display: none !important; }
+.screen { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.card { background: #fff; border-radius: 18px; padding: 28px 28px 24px; max-width: 640px; width: 100%;
+  box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+.card.wide { max-width: 860px; }
+h1 { margin: .2em 0 .4em; font-size: 1.8rem; }
+.tag { display: inline-block; margin: 0; padding: 2px 12px; border-radius: 99px; background: #fde9c8; color: #8a5300; font-size: .85rem; }
+.lead { font-size: 1.15rem; line-height: 1.6; }
+.notes { padding-left: 1.2em; line-height: 1.7; }
+.notes li { margin: .3em 0; }
+.small { font-size: .95rem; line-height: 1.6; }
+.muted { color: var(--muted); }
+button { font: inherit; cursor: pointer; }
+.big { display: block; width: 100%; margin-top: 16px; padding: 16px; border: 0; border-radius: 14px;
+  background: var(--navy); color: #fff; font-size: 1.3rem; font-weight: 700; }
+.big.alt { background: #e8eef6; color: var(--navy); }
+.big:focus-visible, .move:focus-visible { outline: 4px solid #f0b400; outline-offset: 2px; }
+.moves { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.move { width: 100%; text-align: left; padding: 16px 18px; border: 2px solid #d5dde8; border-radius: 14px; background: #fff; }
+.move:hover { border-color: var(--navy); }
+.move b { display: block; font-size: 1.35rem; color: var(--navy); }
+.move span { display: block; margin-top: 4px; font-size: .9rem; color: var(--muted); line-height: 1.5; }
+.newtag { display: inline-block; font-style: normal; font-size: .8rem; font-weight: 700; color: #fff; background: #e67e22; border-radius: 6px; padding: 1px 7px; vertical-align: 3px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 18px 0 6px; }
+.opts label { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; }
+.opts input { width: 26px; height: 26px; }
+
+.stage { position: fixed; inset: 0; padding: 0; background: #000; }
+/* 教練影片：藏在畫布底下（畫布每格把它畫到教練區）。放在畫面內、不隱藏，瀏覽器才會照常解碼 */
+.coachvid { position: absolute; left: 0; top: 0; width: 42%; height: 100%; object-fit: contain; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 18px;
+  padding: 10px 14px; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); color: #fff; font-size: 1.3rem; font-weight: 700; }
+#st-count { margin-left: auto; }
+.exit { width: 56px; height: 56px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--ink); font-size: 1.6rem; }
+.caption { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); max-width: 92%; padding: 10px 22px;
+  border-radius: 14px; background: rgba(0,0,0,.66); color: #fff; font-size: clamp(1.3rem, 4.2vw, 2.4rem); font-weight: 700; text-align: center; line-height: 1.4; }
+.caption:empty { display: none; }
+.caption.good { background: rgba(30,132,73,.9); }
+.bignum { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); color: #fff; font-size: clamp(4rem, 18vw, 10rem);
+  font-weight: 800; text-shadow: 0 4px 18px rgba(0,0,0,.5); pointer-events: none; }
+.src { position: absolute; left: 12px; bottom: 6px; color: rgba(255,255,255,.75); font-size: .72rem; }
+.segbtn { padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(0,0,0,.6); color: #9ef; font: 13px/1.3 sans-serif; }
+.debug { position: absolute; right: 8px; top: 76px; padding: 6px 10px; background: rgba(0,0,0,.6); color: #9ef; font: 12px/1.4 monospace; white-space: pre; }
+.subh { font-size: 1.25rem; color: var(--navy); margin: 22px 0 10px; }
+.move.game { border-color: #9fd3f5; background: #f2faff; }
+.move.combo { border-color: #f1c27d; background: #fff8ec; }
+.move.combo span:last-child { color: #6b4e16; }
+/* 每個動作做多久（12-14）：大按鈕，選到的是深藍底 */
+.timesel { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 18px; max-width: 460px; }
+.timesel span { flex-basis: 100%; font-size: 1.1rem; font-weight: 700; }
+.timesel button { flex: 1 1 0; min-width: 0; padding: 10px 6px; border: 2px solid #d5dde8; border-radius: 999px;
+  background: #fff; color: var(--navy); font-size: 1.1rem; font-weight: 700; }
+.timesel button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+/* 選教練（12-25）：和「做多久」一樣的大按鈕；按鈕數跟著教練人數 */
+.coachsel .coachbtns { flex-basis: 100%; display: flex; gap: 8px 10px; }
+.coachsel p { flex-basis: 100%; margin: 2px 0 0; }

@@ -22,7 +22,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import booking, clicks, content, db, hearing_rec, member, points, progress, qr, settings
+from app import booking, clicks, content, db, hearing_rec, it_service, member, points, progress, qr, settings, subsidy_flow, web_apps
 from app.icons import icon
 
 log = logging.getLogger("y1web")
@@ -35,12 +35,14 @@ NAV = [("/products", "助聽器介紹"), ("/hearing-test", "聽力測驗"), ("/s
 NAV_CTA = [("/booking", "線上預約"), ("/store", "服務據點")]
 # 「關於我們」底下的頁面：(網址, 名稱, 英文小字)。左側選單 About us 組的內容，也是關於我們頁上方的四個按鈕（about.html）。
 #   John 2026-11-25：About us 排到左側選單最下面；一度只留「關於我們」，同一天恢復成全部展開
+#   John 2026-12-09「上線」：資訊服務放在服務項目後面（docs/資訊服務_規劃.md W1）；12-11 改名「軟體開發」，網址不變
 ABOUT_LINKS = [("/news", "最新消息", "News"), ("/store", "服務據點", "Location"), ("/services", "服務項目", "Service"),
-               ("/privacy", "隱私權政策", "Privacy")]
+               ("/it-service", "軟體開發", "Software Development"), ("/privacy", "隱私權政策", "Privacy")]
 _SM_ABOUT = ("About us", [("/about", "關於我們")] + [(h, label) for h, label, _ in ABOUT_LINKS])
 _SM_PRODUCT = ("Product", [("/products", "助聽器介紹"), ("/products/accessories", "助聽器配件"), ("/care", "使用小教室"),
                            ("/booking", "線上預約")])
-_SM_SHARE = ("Share", [("/column", "聽力專欄"), ("/share", "好評分享"), ("/faq", "常見問題")])
+# John 2026-12-23：Share 組加「網頁 App」索引頁（所有網頁 App，未完成的標「測試中」；app/web_apps.py）
+_SM_SHARE = ("Share", [("/column", "聽力專欄"), ("/share", "好評分享"), ("/faq", "常見問題"), ("/apps", "網頁 App")])
 _SM_SERVICE = ("Service", [("/home-visit", "到府服務"), ("/hearing-test", "線上聽力測驗"), ("/hearing-sim", "聽損模擬"),
                            ("/practice/", "每日聽練"), ("/subsidy", "補助小幫手"), ("/line", "LINE 官方帳號"), ("/member", "會員登入")])
 # 金色選單方塊打開的全站選單；About us 在最下面
@@ -50,9 +52,9 @@ SIDE_COLUMNS = [[_SM_PRODUCT, _SM_ABOUT], [_SM_SHARE, _SM_SERVICE]]
 # 頁尾的網站地圖照舊：四欄、About us 在第一欄
 FOOTER_SITEMAP = [_SM_ABOUT, _SM_PRODUCT, _SM_SHARE, _SM_SERVICE]
 # 金色選單方塊的內容（SITEMAP）在電腦版左邊有空間時改成展開在左側；這是左側每一項的圖示
-SITEMAP_ICONS = {"/about": "info", "/news": "bell", "/store": "pin", "/services": "list", "/privacy": "file",
+SITEMAP_ICONS = {"/about": "info", "/news": "bell", "/store": "pin", "/services": "list", "/it-service": "monitor", "/privacy": "file",
                  "/products": "aid", "/products/accessories": "battery", "/booking": "calendar",
-                 "/column": "book", "/share": "star", "/faq": "help", "/care": "tool",
+                 "/column": "book", "/share": "star", "/faq": "help", "/apps": "grid", "/care": "tool",
                  "/home-visit": "home", "/hearing-test": "headphones", "/hearing-sim": "waves", "/practice/": "volume",
                  "/subsidy": "clipboard", "/line": "chat", "/member": "user"}
 # 首頁「挑選一副適合的助聽器」：型錄的外型／電源 → 產品頁篩選
@@ -71,6 +73,8 @@ CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src '
        "frame-src https://www.google.com/maps https://www.google.com/maps/embed https://www.facebook.com/plugins/post.php "
        "https://www.youtube-nocookie.com/embed/; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
+# 長者體操（試作，12-11）：MediaPipe 的辨識程式是 WebAssembly，只有 /exercise 多開 'wasm-unsafe-eval'（不開 eval）
+CSP_EXERCISE = CSP.replace("script-src 'self' ", "script-src 'self' 'wasm-unsafe-eval' ")
 
 
 def line_share_url(text: str) -> str:
@@ -136,6 +140,9 @@ def create_app() -> FastAPI:
     # 每日聽練（測試版）：practice/ 是自成一格的單頁 app（相對路徑、不用官網樣板），暫時掛在官網下；
     # 整個資料夾搬走就能獨立架站或包成手機 app。測試期間不給搜尋引擎收錄（middleware 加 noindex）
     app.mount("/practice", StaticFiles(directory=str(ROOT / "practice"), html=True), name="practice")
+    # 長者體操（試作，John 2026-12-11「不用會員，給我網址就好」）：exercise/ 和 practice/ 一樣自成一格；
+    #   動作資料 moves/*.json 由 scripts/exercise_moves.py 產生；第三方檔案見 scripts/fetch_exercise_vendor.sh
+    app.mount("/exercise", StaticFiles(directory=str(ROOT / "exercise"), html=True, check_dir=False), name="exercise")
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -145,7 +152,17 @@ def create_app() -> FastAPI:
         resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         # 麥克風只開給「聽損模擬」（錄自己的一句話來聽；錄音只留在瀏覽器）
         mic = "(self)" if request.url.path == "/hearing-sim" else "()"
-        resp.headers["Permissions-Policy"] = f"camera=(), microphone={mic}, geolocation=()"
+        # 鏡頭只開給長者體操（影像只在瀏覽器裡辨識，不上傳）
+        cam = "(self)" if request.url.path.startswith("/exercise") else "()"
+        resp.headers["Permissions-Policy"] = f"camera={cam}, microphone={mic}, geolocation=()"
+        if request.url.path.startswith("/exercise"):
+            resp.headers["Content-Security-Policy"] = CSP_EXERCISE
+            resp.headers["X-Robots-Tag"] = "noindex"
+            # 辨識程式和模型的路徑有版本號、很大（約 20MB），快取一個月；網頁、程式、動作資料每次回來確認
+            # 第三方檔案、模型、教練影片和背景音樂（檔名帶內容雜湊，換片就換檔名）放 30 天；media/index.json、動作資料、程式每次問新的
+            big = request.url.path.startswith(("/exercise/vendor/", "/exercise/models/")) or (
+                request.url.path.startswith("/exercise/media/") and request.url.path.endswith((".mp4", ".mp3")))
+            resp.headers["Cache-Control"] = "public, max-age=2592000" if big else "no-cache"
         if request.url.path.startswith("/practice"):
             resp.headers["X-Robots-Tag"] = "noindex"
             # 每日聽練的檔名沒有版本號：程式每次都要回來確認（Cloudflare 沒收到 Cache-Control 會自己快取 4 小時，
@@ -251,6 +268,10 @@ def create_app() -> FastAPI:
     def practice():
         return RedirectResponse("/practice/", status_code=301)
 
+    @app.get("/exercise", include_in_schema=False)
+    def exercise():
+        return RedirectResponse("/exercise/", status_code=301)
+
     @app.get("/hearing-test/noise", response_class=HTMLResponse)
     def noise_test(request: Request, pilot: str = ""):
         """噪音中聽數字（測試版）：還沒有判讀標準，不放選單、不給搜尋引擎收錄。?pilot=1＝門市校正模式。"""
@@ -292,15 +313,45 @@ def create_app() -> FastAPI:
 
     @app.get("/subsidy", response_class=HTMLResponse)
     def subsidy(request: Request):
-        items = content.subsidies()
+        # 申請流程漫畫（John 12-21，app/subsidy_flow.py）：公開前只有 ?preview=1 看得到，也不讓搜尋引擎收錄
+        preview = not subsidy_flow.PUBLIC and request.query_params.get("preview") == "1"
+        # 12-23 John「把頁面完成，選單不建連結，我用連結去確認」：?preview=1＝確認頁，7 則草稿也排進去、最上面列出要問的事
+        items = content.subsidies(drafts=preview)
         programs = [p for p in items if p["when"]]
-        return page(request, "subsidy.html", title="補助小幫手", programs=programs,
+        resp = page(request, "subsidy.html", title="補助小幫手", programs=programs,
                     general=[p for p in items if not p["when"]], conditions=content.SUBSIDY_CONDITIONS,
-                    used={w for p in programs for w in p["when"]})      # 只問有用到的條件
+                    used={w for p in programs for w in p["when"]},      # 只問有用到的條件
+                    flow=subsidy_flow.parts() if subsidy_flow.PUBLIC or preview else None, flow_preview=preview,
+                    flow_laws=subsidy_flow.LAWS, flow_checked=subsidy_flow.CHECKED,
+                    flow_ask=subsidy_flow.ask() if preview else None)
+        if preview:
+            resp.headers["X-Robots-Tag"] = "noindex"
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.get("/apps", response_class=HTMLResponse)
+    def web_apps_page(request: Request):
+        """網頁 App 一覽（John 12-23，選單 Share 組）：測試中的排前面，每張卡有最近更新日和測試用網址。"""
+        resp = page(request, "apps.html", title="網頁 App", apps=web_apps.apps())
+        resp.headers["X-Robots-Tag"] = "noindex"
+        return resp
 
     @app.get("/services", response_class=HTMLResponse)
     def services(request: Request):
         return page(request, "services.html", title="服務項目")
+
+    @app.get("/it-service", response_class=HTMLResponse)
+    def it_service_page(request: Request):
+        """軟體開發（12-11 由「資訊服務」改名；12-09 John 說「上線」後公開）；PUBLIC 改回 False 就只剩店內網路看得到，外面是 404。"""
+        if not it_service.PUBLIC and not member.lan_direct(request.client.host if request.client else ""):
+            raise HTTPException(404)
+        resp = page(request, "it_service.html", title="軟體開發｜已交付的系統", fb_fab=False, preview=not it_service.PUBLIC,
+                    groups=it_service.GROUPS, delivered=it_service.DELIVERED, total=sum(len(g["items"]) for g in it_service.GROUPS),
+                    steps=it_service.STEPS, faq=it_service.FAQ)
+        if not it_service.PUBLIC:
+            resp.headers["X-Robots-Tag"] = "noindex"
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.get("/store", response_class=HTMLResponse)
     def store(request: Request):
@@ -702,8 +753,9 @@ def create_app() -> FastAPI:
     def sitemap():
         base = content.site_url()
         # 每日聽練還是測試版（頁面 noindex），正式上線再放進 sitemap；會員頁是個人頁面，一直 noindex
+        # 網頁 App 一覽（12-23）列了測試中的 App 和測試網址，noindex、不放 sitemap
         paths = [(p, None) for p in ["/"] + sorted({p for _, links in SITEMAP for p, _ in links
-                                                     if p not in ("/line", "/practice/", "/member")})]
+                                                     if p not in ("/line", "/practice/", "/member", "/apps")})]
         paths += [(f"/care/{a['slug']}", a["updated_at"]) for a in content.care_guides()]
         paths += [(f"/products/{s['slug']}", None) for s in content.series()]
         paths += [(f"/column/{a['slug']}", a["updated_at"]) for a in content.articles()]

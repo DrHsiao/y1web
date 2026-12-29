@@ -58,7 +58,12 @@ DEFAULT_STORE = {
 STORE_GEO = {"address": "台北市中正區羅斯福路一段105號", "postal_code": "100",
              "latitude": 25.030625, "longitude": 121.520126}
 # 營業時間同預約規則（週一至週六 09–18、週日公休）；門市資訊的 hours 是給人看的字，這裡另外寫
+# 12-28 John「排程檢查google商家的營業時間和公休日，營業時間修改到網站上各處顯示的營業時間」：
+#   y1crm api/google_hours.py 每 3 小時照 Google 商家改門市設定的 hours（給人看）和 opening（結構化資料用，
+#   [{"days": ["Monday", …], "opens": "09:30", "closes": "20:30"}]）；沒有 opening 才用下面的預設。
 OPENING_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+_EN_DAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
+_HHMM_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _ADDR_RE = re.compile(r"^(?P<region>\S{2}[市縣])(?P<locality>\S{1,3}?[區鄉鎮市])(?P<street>\S.*)$")
 
 _md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False}).enable("table")
@@ -117,6 +122,18 @@ def store() -> Dict[str, Any]:
         return dict(DEFAULT_STORE)
 
 
+def opening_ld(s: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """門市設定的 opening（y1crm 照 Google 商家寫入）→ schema.org OpeningHoursSpecification；沒有或格式不對就用預設。"""
+    out = []
+    for o in s.get("opening") or []:
+        if not isinstance(o, dict):
+            continue
+        days = [d for d in o.get("days") or [] if d in _EN_DAYS]
+        if days and _HHMM_RE.match(str(o.get("opens") or "")) and _HHMM_RE.match(str(o.get("closes") or "")):
+            out.append({"@type": "OpeningHoursSpecification", "dayOfWeek": days, "opens": o["opens"], "closes": o["closes"]})
+    return out or [{"@type": "OpeningHoursSpecification", "dayOfWeek": OPENING_DAYS, "opens": "09:00", "closes": "18:00"}]
+
+
 def store_ld(s: Dict[str, Any], base_url: str, keywords: List[str], same_as: List[str]) -> Dict[str, Any]:
     """每頁都帶的門市結構化資料（schema.org Store）：地址拆成縣市／區／街道，加郵遞區號、座標、營業時間、logo。"""
     addr = s.get("address") or ""
@@ -130,8 +147,7 @@ def store_ld(s: Dict[str, Any], base_url: str, keywords: List[str], same_as: Lis
     ld = {"@context": "https://schema.org", "@type": "Store", "name": s.get("name"), "url": base_url,
           "image": base_url + "/static/img/og.png", "logo": base_url + "/static/img/app-icon-1024.png",
           "address": postal, "telephone": s.get("phone"), "areaServed": "台北市",
-          "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": OPENING_DAYS,
-                                         "opens": "09:00", "closes": "18:00"}],
+          "openingHoursSpecification": opening_ld(s),
           "keywords": ", ".join(keywords), "sameAs": same_as}
     if here:
         ld["geo"] = {"@type": "GeoCoordinates", "latitude": STORE_GEO["latitude"], "longitude": STORE_GEO["longitude"]}
@@ -274,7 +290,8 @@ def roc_date(d: Any) -> str:
 # ── 關於我們、聽力專欄、好評分享（y1crm「官網管理」編輯）────────────
 
 # 聽力專欄分類（y1crm 官網管理的下拉選單用同一份，見 api/web_admin.py）
-COLUMN_CATEGORIES = ["助聽器知識", "聽力保健", "聽能復健", "補助申請", "生活樂活"]
+# 財經生活：2026-11-28 John「找一些比較穩健型的財經生活報導」→ 粉專草稿的財經生活類別同步到這裡
+COLUMN_CATEGORIES = ["助聽器知識", "聽力保健", "聽能復健", "補助申請", "生活樂活", "財經生活"]
 
 
 def about_sections() -> List[Dict[str, Any]]:
@@ -286,7 +303,8 @@ def about_sections() -> List[Dict[str, Any]]:
 #   日期（start_date～end_date）選填：公告上方標出來，列表沒有封面圖的用日期當縮圖。
 #   置頂（extra.pinned）排最前面；有填日期的過了結束日自動不再置頂（不用記得回去取消）。
 #   日期種類的代碼和名稱與 y1crm api/web_admin.py 的 NEWS_DATE_KINDS 相同，要一起改。
-NEWS_DATE_KINDS = {"closed": "休息日期", "event": "活動日期"}
+#   12-28 加 hours「營業時間異動」：y1crm 照 Google 商家自動貼的「營業時間異動公告」（例如提早打烊）用。
+NEWS_DATE_KINDS = {"closed": "休息日期", "event": "活動日期", "hours": "營業時間異動"}
 WEEKDAY_ZH = "一二三四五六日"
 
 
@@ -637,12 +655,18 @@ def care_for_series(s: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [p for p in care_guides() if p["types"] and tags & set(p["types"])]
 
 
-def subsidies() -> List[Dict[str, Any]]:
-    """已發佈的補助項目（依排序）。when＝適用條件（全部符合才算），空的＝一般資訊。"""
+def subsidies(drafts: bool = False) -> List[Dict[str, Any]]:
+    """已發佈的補助項目（依排序）。when＝適用條件（全部符合才算），空的＝一般資訊。
+    drafts＝True：連草稿一起（draft＝True），只給補助小幫手的確認頁（/subsidy?preview=1）用——
+    John 12-23「把頁面完成，選單不建連結，我用連結去確認」。公開頁一律只有已發佈的。"""
     out = []
-    for p in _posts("subsidy"):
+    rows = _posts("subsidy") if not drafts else [
+        {**r, "extra": _json(r["extra"]) or {}} for r in db.rows(
+            "SELECT id, slug, title, summary, body_md, extra, status FROM web_posts "
+            "WHERE kind='subsidy' AND status IN ('published', 'draft') ORDER BY sort, id")]
+    for p in rows:
         when = [w for w in p["extra"].get("when", []) if w in SUBSIDY_CONDITIONS]
-        out.append({**p, "when": when, "when_labels": [SUBSIDY_CONDITIONS[w] for w in when],
+        out.append({**p, "draft": p.get("status") == "draft", "when": when, "when_labels": [SUBSIDY_CONDITIONS[w] for w in when],
                     "agency": p["extra"].get("agency", ""), "link": p["extra"].get("link", ""),
                     "body_html": md(p["body_md"])})
     return out

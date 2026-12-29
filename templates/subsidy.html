@@ -5,6 +5,30 @@
 {% block content %}
 {% set tel = store.phone | replace('-', '') %}
 {% with en = "Subsidy Guide", heading = "補助小幫手", lead = "回答幾個問題，看看可能適用哪些助聽器補助。\n答案只在您的瀏覽器裡比對，不會上傳。" %}{% include "_page_hero.html" %}{% endwith %}
+{% if flow %}<div class="wrap sbf-jump"><a class="btn btn-outline" href="#flow">{{ icon("arrow-down") }}看申請流程（漫畫）</a></div>{% endif %}
+{#- 確認頁（只在 ?preview=1）：John 12-23「把頁面完成，選單不建連結，我用連結去確認」；6 題在 app/subsidy_flow.py ASK -#}
+{% if flow_ask %}
+{% set n_draft = (programs + general) | selectattr("draft") | list | length %}
+<section class="sec sbc" id="check">
+  <div class="wrap">
+    <div class="sbc-box">
+      <h2>{{ icon("clipboard") }}確認用：這一頁還沒有公開</h2>
+      <p>下面就是公開以後的樣子。選單沒有連結，搜尋引擎也不會收錄，只有拿到這個網址的人看得到。請向<b>區公所社會課或社會局</b>確認這三件事：</p>
+      <ol class="sbc-list">
+        {% if n_draft %}<li><a href="#sb-result">{{ n_draft }} 則補助說明</a>（標「草稿」的）：適用條件、受理單位、內容對不對。有「官方說明」連結的，可以點開對照條文。</li>{% endif %}
+        <li><a href="#flow">申請流程漫畫</a>：順序、地點、要帶的文件對不對。流程照中央（衛生福利部）的規定；標「臺北市」的是臺北市的作法。</li>
+        <li>還要請教的 {{ flow_ask | length }} 題（臺北市）。漫畫格子上標「待確認」的，就是和這幾題有關的：
+          <ol class="sbc-ask">
+            {% for a in flow_ask %}<li id="ask-{{ a.n }}">{{ a.q }}<span class="sbc-where">{% for w in a.where %}<a href="{{ w.href }}">{{ w.label }}</a>{% endfor %}</span></li>
+            {% endfor %}
+          </ol>
+        </li>
+      </ol>
+      <p class="sbc-after">確認完：照答案改成正式版（頁面會寫上「○年○月向○○確認」），再決定什麼時候公開。</p>
+    </div>
+  </div>
+</section>
+{% endif %}
 
 {% if programs %}
 {% set questions = {
@@ -46,8 +70,8 @@
     <p class="st-sub" id="sb-sub">每一項都列出適用條件；回答上面的問題，就會幫您排出可能適用的。</p>
     <div class="sb-list" id="sb-list">
       {% for p in programs %}
-      <article class="sb-item" data-when="{{ p.when | join(' ') }}">
-        <p class="sb-badge" hidden></p>
+      <article class="sb-item" id="post-{{ p.slug }}" data-when="{{ p.when | join(' ') }}">
+        <p class="sb-badge" hidden></p>{% if p.draft %}<p class="sb-draft">草稿・待確認</p>{% endif %}
         <h3>{{ p.title }}</h3>
         {% if p.summary %}<p class="sb-sum">{{ p.summary }}</p>{% endif %}
         <ul class="sb-conds">{% for l in p.when_labels %}<li>{{ icon("check") }}{{ l }}</li>{% endfor %}</ul>
@@ -63,7 +87,8 @@
     {% endif %}
 
     {% for p in general %}
-    <div class="sb-general">
+    <div class="sb-general" id="post-{{ p.slug }}">
+      {% if p.draft %}<p class="sb-draft">草稿・待確認</p>{% endif %}
       <h3>{{ icon("info") }}{{ p.title }}</h3>
       {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
       {% if p.body_md %}<div class="prose">{{ p.body_html | safe }}</div>{% endif %}
@@ -75,5 +100,54 @@
     <p class="center mt"><a class="btn" href="/booking">預約諮詢補助申請</a> <a class="btn btn-outline" href="/column?cat=%E8%A3%9C%E5%8A%A9%E7%94%B3%E8%AB%8B">補助申請文章</a></p>
   </div>
 </section>
+{#- 申請流程漫畫（John 12-21）：內容在 app/subsidy_flow.py；圖 static/img/subsidy/<key>.webp，圖裡沒有字 -#}
+{% if flow %}
+<section class="sec sec-gray sbf" id="flow">
+  <div class="wrap">
+    {% if flow_preview %}<p class="sbf-preview">{{ icon("alert") }}預覽版：流程還沒向主管機關確認，還沒有公開。</p>{% endif %}
+    <h2 class="st"><span class="zh">申請流程一次看懂</span><span class="en">How to Apply</span></h2>
+    <p class="st-sub">以身心障礙者申請助聽器補助（輔具費用補助）為例。流程照中央（衛生福利部）的規定，全國都一樣；標「臺北市」的是臺北市的作法。</p>
+    {% for part in flow %}
+    {% if not loop.first %}<p class="sbf-next">{{ icon("arrow-down") }}接下來：{{ part.title }}</p>{% endif %}
+    {% if loop.first %}<p class="sbf-hascert" id="sbf-hascert" hidden>{{ icon("check") }}您已經有身心障礙證明，第一段（申請證明）先收起來，直接看第二段。<button type="button" class="btn btn-ghost btn-sm" id="sbf-showcert">還是看第一段</button></p>{% endif %}
+    <div class="sbf-part" id="{{ part.key }}">
+      <h3 class="sbf-part-h"><span class="no">{{ part.no }}</span>{{ part.title }}</h3>
+      {% if part.skip and not loop.last %}<p class="sbf-skip"><a href="#{{ flow[loop.index].key }}">{{ part.skip }}{{ icon("arrow-down") }}</a></p>{% endif %}
+      <ol class="sbf-grid">
+        {% for s in part.steps %}
+        <li class="sbf-step" id="step-{{ s.key }}">
+          <div class="sbf-pic">
+            {% if s.img %}<img src="{{ s.img }}?v={{ v }}" width="720" height="720" alt="{{ s.alt }}" loading="lazy">
+            {% else %}<span class="sbf-ph">{{ icon(s.place_icon) }}</span>{% endif %}
+            <span class="sbf-num" aria-hidden="true">{% if s.place == "done" %}{{ icon("check") }}{% else %}{{ loop.index }}{% endif %}</span>
+          </div>
+          <div class="sbf-txt">
+            <p class="sbf-place p-{{ s.place }}">{{ icon(s.place_icon) }}{{ s.place_name }}</p>
+            <h4>{{ s.title }}</h4>
+            <p>{{ s.text }}</p>
+            {% if s.warn %}<p class="sbf-warn">{{ icon("alert") }}{{ s.warn }}</p>{% endif %}
+            {% if s.bring %}<p class="sbf-bring"><b>要帶：</b>{{ s.bring }}</p>{% endif %}
+            {% if s.note %}<p class="sbf-note">{{ s.note }}</p>{% endif %}
+            {% if s.tip %}<p class="sbf-tip">{{ s.tip }}</p>{% endif %}
+            {% if s.taipei %}<p class="sbf-tp"><b>臺北市</b>{{ s.taipei }}</p>{% endif %}
+            {% if flow_ask and s.asks %}<p class="sbf-ask">{{ icon("alert") }}待確認：{% for n in s.asks %}<a href="#ask-{{ n }}">第 {{ n }} 題</a>{% endfor %}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endfor %}
+    <details class="sbf-laws">
+      <summary>法規依據（{{ flow_checked }} 整理）</summary>
+      <ul>{% for l in flow_laws %}<li>{{ l }}</li>{% endfor %}</ul>
+      <p>規定常有修改，各縣市也不同，請以主管機關公告為準。門市可以協助您了解申請流程與需要準備的文件。</p>
+    </details>
+  </div>
+</section>
+{% endif %}
+{#- 12-23 John：「做一次仔細確認後，請在下方用小字註明表示以實際法規條文為主的字眼」 -#}
+{% if programs or general or flow %}
+<div class="wrap sb-fine"><p>本頁是依法規條文和主管機關公告整理的簡要說明（{{ flow_checked }} 核對），方便您先了解申請方向；補助資格、項目、應備文件和申請流程，一律以實際法規條文和主管機關的最新公告為準。</p></div>
+{% endif %}
 {% include "_cta_band.html" %}
 {% endblock %}

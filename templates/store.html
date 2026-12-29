@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 {% block page_id %}store{% endblock %}
 {% block description %}{{ store.name }}｜地址 {{ store.address }}｜電話 {{ store.phone }}｜營業時間與交通資訊。{% endblock %}
+{# 11-26 john：交通位置圖放上服務據點頁；分享這頁時的預覽圖也換成交通圖（studio/web/transit_map 產生，OSM 資料自繪） #}
+{% block og_image %}{{ base_url }}/static/img/transit/map-og.jpg?v=20261126c{% endblock %}
 {% block content %}
 {% set tel = store.phone | replace('-', '') %}
+{% set mv = "20261126c" %}{# 交通圖檔版本：換圖時改這裡 #}
 {% with en = "Location", heading = "服務據點", lead = "建議先預約，到店不用等。行動不便的長輩，也可以預約到府服務。" %}{% include "_page_hero.html" %}{% endwith %}
 <section class="sec">
   <div class="wrap">
@@ -31,6 +34,24 @@
         <div class="qr-box only-desktop">{{ qr(line_add_url, "加入 LINE 好友的 QR Code") }}<p class="hint">用手機掃描加入 LINE 好友</p></div>
       </div>
     </div>
+  </div>
+</section>
+<section class="sec sec-gray sec-tight" id="map">
+  <div class="wrap">
+    <h2 class="st"><span class="zh">交通位置圖</span><span class="en">Access Map</span></h2>
+    <p class="st-sub">中正紀念堂站 3 號出口步行約 3 分鐘、古亭站 6 號出口步行約 5 分鐘；門口就是羅斯福路公車專用道，搭紅線到臺大醫院只要 1 站。</p>
+    <figure class="access-map">
+      <a href="/static/img/transit/map-wide.jpg?v={{ mv }}" target="_blank" rel="noopener" aria-label="看交通位置圖大圖（另開視窗）">
+        <picture>
+          <source media="(max-width: 700px)" srcset="/static/img/transit/map-mobile.webp?v={{ mv }}" type="image/webp" width="1080" height="1350">
+          <source media="(max-width: 700px)" srcset="/static/img/transit/map-mobile.jpg?v={{ mv }}" width="1080" height="1350">
+          <source srcset="/static/img/transit/map-wide.webp?v={{ mv }}" type="image/webp" width="2400" height="1350">
+          <img src="/static/img/transit/map-wide.jpg?v={{ mv }}" width="2400" height="1350" loading="lazy" decoding="async"
+               alt="交通位置圖：門市在羅斯福路一段105號，位於捷運中正紀念堂站3號出口與古亭站6號出口之間，附近有羅斯福路公車專用道與聯合醫院婦幼院區">
+        </picture>
+      </a>
+      <figcaption>點圖看大圖<span aria-hidden="true">｜</span><a href="/static/img/transit/map-a4.pdf?v={{ mv }}" target="_blank" rel="noopener">下載 A4 列印版（PDF）</a></figcaption>
+    </figure>
   </div>
 </section>
 {% endblock %}

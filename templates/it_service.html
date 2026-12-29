@@ -1,0 +1,69 @@
+{#- 軟體開發（John 2026-12-09；12-11 由「資訊服務」改名）；內容在 app/it_service.py。John：「通訊共用門市資訊」→ 用門市電話、地址、營業時間；不放 LINE：LINE 的 AI 客服只答助聽器和門市的問題 -#}
+{% extends "base.html" %}
+{% block page_id %}it{% endblock %}
+{% block description %}已交付的資訊系統：餐飲來客預估、AI 點料、客戶管理、供應鏈、酒商行銷、訂書 App、公路邊坡、工程管考、校務行政，為上市櫃企業與政府機構客製開發。{% endblock %}
+{% block content %}
+{% if preview %}<p class="it-preview">預覽版：只有店內網路看得到，還沒公開</p>{% endif %}
+{% with en = "Software Development", heading = "軟體開發", lead = total ~ " 套系統，全部已交付。\n為上市櫃企業與政府機構客製開發。" %}{% include "_page_hero.html" %}{% endwith %}
+<nav class="it-toc" aria-label="軟體開發項目"><div class="wrap">
+  {% for g in groups %}<div><b>{{ g.title }}</b><ul>{% for s in g["items"] %}<li><a href="#{{ s.key }}">{{ s.title }}</a></li>{% endfor %}</ul></div>{% endfor %}
+</div></nav>
+{% for g in groups %}
+<section class="sec{% if loop.index is even %} sec-gray{% endif %}" id="{{ g.key }}">
+  <div class="wrap">
+    <h2 class="st"><span class="zh">{{ g.title }}</span><span class="en">{{ g.en }}</span></h2>
+    <p class="st-sub">{{ g.lead }}</p>
+    <div class="itb-list">
+      {% for s in g["items"] if s.big %}
+      <article class="itb{% if s.flip %} flip{% endif %}" id="{{ s.key }}" data-reveal>
+        <div class="itb-main">
+          <picture>
+            <source media="(max-width: 1099px)" srcset="/static/img/it/{{ s.key }}-m.webp?v={{ v }}" width="1440" height="1040">
+            <img src="/static/img/it/{{ s.key }}.webp?v={{ v }}" width="2400" height="1080" alt="{{ s.alt }}" loading="lazy">
+          </picture>
+          <div class="itb-txt">
+            <p class="itb-name">{{ s.title }}<span>{{ icon("check") }}{{ delivered }}</span></p>
+            <h3>{{ s.hook }}</h3>
+            <p>{{ s.text }}</p>
+          </div>
+        </div>
+        <ul class="itb-pts">{% for p in s.points %}<li>{{ icon("check") }}{{ p }}</li>{% endfor %}</ul>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="itc-list">
+      {% for s in g["items"] if not s.big %}
+      <article class="itb itc" id="{{ s.key }}" data-reveal>
+        <img src="/static/img/it/{{ s.key }}-m.webp?v={{ v }}" width="1440" height="1040" alt="{{ s.alt }}" loading="lazy">
+        <div class="itc-txt">
+          <p class="itb-name">{{ s.title }}<span>{{ icon("check") }}{{ delivered }}</span></p>
+          <h3>{{ s.hook }}</h3>
+          <ul>{% for p in s.points %}<li>{{ icon("check") }}{{ p }}</li>{% endfor %}</ul>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endfor %}
+<section class="sec">
+  <div class="wrap">
+    <h2 class="st"><span class="zh">怎麼合作</span><span class="en">Process</span></h2>
+    <ol class="flow it-flow" data-reveal>{% for t, d in steps %}<li><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
+  </div>
+</section>
+<section class="sec sec-tight">
+  <div class="wrap narrow">
+    <h2 class="st"><span class="zh">常見問題</span><span class="en">FAQ</span></h2>
+    <div class="faq">{% for q, a in faq %}<details><summary>{{ q }}{{ icon("chevron-down", "caret") }}</summary><div class="ans"><p>{{ a }}</p></div></details>{% endfor %}</div>
+  </div>
+</section>
+<section class="cta-band">
+  <div class="wrap">
+    <h2>先聊聊您的需求</h2>
+    <p>聯絡方式與門市相同。來電請說要詢問「軟體開發」，我們會請負責的人跟您聯絡。</p>
+    <p class="it-contact"><span>{{ icon("pin") }}{{ store.address }}</span><span>{{ icon("clock") }}{% for h in store.hours %}{{ h.days }} {{ h.time }}{% if not loop.last %}，{% endif %}{% endfor %}</span></p>
+    <div class="btns"><a class="btn btn-lg" href="tel:{{ store.phone | replace('-', '') }}">{{ icon("phone") }}{{ store.phone }}</a><a class="btn btn-lg btn-ghost" href="{{ store.map_url }}" rel="noopener" target="_blank">{{ icon("pin") }}Google 地圖</a></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{#- 網頁 App 一覽（John 2026-12-23：「在選單中的 share 群組中做一個連結，把目前的所有網頁 app 做一個索引頁，也方便我每次做測試。
+    未完成的就標註『測試中』」）。內容在 app/web_apps.py；測試中的排前面，每張卡寫最近更新日、測試用網址。 -#}
+{% block page_id %}apps{% endblock %}
+{% block description %}{{ site_name }}的網頁 App：線上聽力測驗、聽損模擬、補助小幫手、每日聽練、長者體操、街景踏步等，手機、平板、電腦打開就能用。{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="/static/css/apps.css?v={{ v }}">{% endblock %}
+{% block content %}
+{% with en = "Web Apps", heading = "網頁 App", lead = "門市做的線上小工具，手機、平板、電腦打開網頁就能用，不用安裝。\n標「測試中」的還在調整，歡迎試用、告訴我們哪裡不好用。" %}{% include "_page_hero.html" %}{% endwith %}
+<section class="sec">
+  <div class="wrap">
+    <p class="apps-sum">共 {{ apps | length }} 個：已上線 {{ apps | rejectattr("testing") | list | length }} 個、測試中 {{ apps | selectattr("testing") | list | length }} 個。</p>
+    <div class="apps-grid">
+      {% for a in apps %}
+      <article class="app-card{% if a.testing %} is-testing{% endif %}" id="{{ a.key }}">
+        <div class="app-top">
+          {{ icon(a.icon, "app-ico") }}
+          <span class="app-badge {{ 'b-test' if a.testing else 'b-live' }}">{{ a.status }}</span>
+        </div>
+        <h2 class="app-title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
+        <p class="app-desc">{{ a.desc }}</p>
+        {% if a.note %}<p class="app-note">{{ a.note }}</p>{% endif %}
+        <p class="app-meta">{% if a.updated %}{{ a.updated.month }} 月 {{ a.updated.day }} 日更新{% endif %}<span class="app-url">{{ a.url }}</span></p>
+        <div class="app-actions">
+          <a class="btn btn-sm" href="{{ a.url }}">打開</a>
+          {% for label, href in a.tests %}<a class="btn btn-sm btn-ghost" href="{{ href }}">{{ label }}</a>{% endfor %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

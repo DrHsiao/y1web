@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b5394">
+<title>每日動一動（試作）</title>
+<link rel="stylesheet" href="exercise.css?v=20261225a">
+<script src="inapp.js?v=20261218b"></script>
+<script type="module" src="exercise.js?v=20261225a"></script>
+</head>
+<body>
+<!-- 長者體操試作（2026-12-11，docs/長者體操_規劃.md）：動作照國健署公開的文字；鏡頭影像只在這台裝置上處理，不錄影、不上傳 -->
+
+<section id="intro" class="screen">
+  <div class="card">
+    <p class="tag">試作版</p>
+    <h1>每日動一動</h1>
+    <p class="lead">跟著教練一起做簡單的坐姿和站姿運動。<br>鏡頭會看你的動作，幫你數次數。</p>
+    <ul class="notes">
+      <li>身體不舒服、頭暈、胸悶，就<b>馬上停下來</b>。</li>
+      <li>有心臟病、高血壓、剛開過刀，或醫師交代要注意的，請先問醫師。</li>
+      <li>坐在<b>穩固、沒有輪子</b>的椅子上；站著做時一定<b>扶好椅背</b>。</li>
+      <li>不要勉強，以不痛為原則；累了就休息、喝水。</li>
+      <li>鏡頭的畫面<b>只在這台裝置上處理</b>，不錄影、不上傳。</li>
+    </ul>
+    <button id="ack" class="big">我知道了</button>
+  </div>
+</section>
+
+<section id="menu" class="screen" hidden>
+  <div class="card wide">
+    <p class="tag">試作版</p>
+    <h1>今天做哪一個？</h1>
+    <div id="timesel" class="timesel" role="group" aria-label="每個動作做多久">
+      <span>每個動作做多久？</span>
+      <button type="button" data-mult="1">30 秒</button>
+      <button type="button" data-mult="2">1 分鐘</button>
+      <button type="button" data-mult="3">1 分半</button>
+    </div>
+    <div id="coachsel" class="timesel coachsel" role="group" aria-label="跟哪位教練做" hidden>
+      <span>跟哪位教練做？</span>
+      <div id="coach-btns" class="coachbtns"></div>
+      <p id="coach-note" class="small muted"></p>
+    </div>
+    <h2 id="combos-h" class="subh" hidden>組合操（好幾個動作連著做）</h2>
+    <ul id="combos" class="moves" hidden></ul>
+    <h2 id="moves-h" class="subh" hidden>單一動作</h2>
+    <ul id="moves" class="moves"></ul>
+    <h2 class="subh">玩遊戲</h2>
+    <ul id="games" class="moves"></ul>
+    <div class="opts">
+      <label><input type="checkbox" id="opt-slow"> 放慢一點</label>
+      <label><input type="checkbox" id="opt-cut" checked> 去背（和教練同一個畫面）</label>
+      <label><input type="checkbox" id="opt-voice" checked> 語音口令</label>
+      <label id="opt-bgm-l" hidden><input type="checkbox" id="opt-bgm" checked> 背景音樂</label>
+    </div>
+    <p class="small">手機請<b>橫放</b>、立在桌上；站著做的動作要拍到全身，裝置放遠一點（2～3 公尺），用平板或電腦比較清楚。</p>
+    <p class="small muted">第一次使用要下載約 20MB 的辨識程式，請稍候。</p>
+  </div>
+</section>
+
+<section id="stage" class="screen stage" hidden>
+  <video id="coach-vid" class="coachvid" muted playsinline preload="auto" loop></video>
+  <canvas id="view"></canvas>
+  <div class="topbar">
+    <span id="st-name"></span>
+    <span id="st-count"></span>
+    <button id="st-seg" class="segbtn" hidden></button>
+    <button id="st-exit" class="exit" aria-label="結束">✕</button>
+  </div>
+  <div id="st-big" class="bignum" hidden></div>
+  <div id="st-msg" class="caption"></div>
+  <div id="st-src" class="src"></div>
+  <div id="st-debug" class="debug" hidden></div>
+</section>
+
+<section id="done" class="screen" hidden>
+  <div class="card">
+    <h1 id="dn-title">做完了！</h1>
+    <p id="dn-text" class="lead"></p>
+    <button id="dn-again" class="big">再做一次</button>
+    <button id="dn-menu" class="big alt">換一個動作</button>
+  </div>
+</section>
+
+<video id="cam" playsinline muted hidden></video>
+</body>
+</html>

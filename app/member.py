@@ -90,8 +90,13 @@ def redirect_uri(provider: str) -> str:
 
 
 def dev_allowed(client_ip: Optional[str]) -> bool:
-    """開發用登入：config 開了、而且是區網直接連進來（經 .26／Cloudflare 轉進來的拿到的是客人的外部 IP）。"""
-    if not settings.MEMBER.get("dev_login") or not client_ip:
+    """開發用登入：config 開了、而且是區網直接連進來。"""
+    return bool(settings.MEMBER.get("dev_login")) and lan_direct(client_ip)
+
+
+def lan_direct(client_ip: Optional[str]) -> bool:
+    """區網直接連進來（經 .26／Cloudflare 轉進來的拿到的是客人的外部 IP）。"""
+    if not client_ip:
         return False
     proxies = {p.strip() for p in str(settings.SERVER.get("forwarded_allow_ips", "")).split(",")}
     if client_ip in proxies:

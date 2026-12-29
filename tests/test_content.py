@@ -418,6 +418,16 @@ class StoreLd(unittest.TestCase):
         ld = content.store_ld({**content.DEFAULT_STORE, "address": "羅斯福路一段105號"}, "https://y1ear.com", [], [])
         self.assertEqual(ld["address"]["streetAddress"], "羅斯福路一段105號")
 
+    def test_opening_from_google_sync(self):
+        # 12-28：y1crm 照 Google 商家寫入門市設定的 opening → 結構化資料跟著改；格式不對的筆數跳過，全錯用預設
+        s = {**content.DEFAULT_STORE, "opening": [{"days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                                                   "opens": "09:30", "closes": "20:30"}]}
+        spec = content.store_ld(s, "https://y1ear.com", [], [])["openingHoursSpecification"]
+        self.assertEqual([(x["dayOfWeek"][0], x["opens"], x["closes"]) for x in spec], [("Monday", "09:30", "20:30")])
+        bad = {**content.DEFAULT_STORE, "opening": [{"days": ["Funday"], "opens": "9:30", "closes": "25:00"}, "x"]}
+        spec = content.store_ld(bad, "https://y1ear.com", [], [])["openingHoursSpecification"]
+        self.assertEqual((spec[0]["opens"], spec[0]["closes"]), ("09:00", "18:00"))
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -445,6 +455,8 @@ class News(unittest.TestCase):
         self.assertIsNone(content.news_period(self._p(3, "2026-11-01"), today))
         self.assertEqual(content.news_period(self._p(4, "2026-11-01", start=date(2026, 12, 1), kind="event"),
                                              today)["label"], "活動日期")
+        self.assertEqual(content.news_period(self._p(5, "2026-12-28", start=date(2026, 12, 31), kind="hours"),
+                                             today)["label"], "營業時間異動")      # 12-28 Google 商家同步的提早打烊公告
 
     def test_pinned_until_end_and_order(self):
         from datetime import date
