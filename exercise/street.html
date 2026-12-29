@@ -7,18 +7,18 @@
 <meta name="theme-color" content="#0b5394">
 <title>街景踏步（試作）</title>
 <link rel="stylesheet" href="exercise.css?v=20261214z2">
-<link rel="stylesheet" href="street.css?v=20261219h">
+<link rel="stylesheet" href="street.css?v=20261222a">
 <script src="inapp.js?v=20261218b"></script>
-<script type="module" src="street.js?v=20261219i"></script>
+<script type="module" src="street.js?v=20261222b"></script>
 </head>
 <body>
-<!-- 街景踏步試作（2026-12-17，docs/街景環島_規劃.md）：兩手擺動、肩膀左右晃就往前走，快慢跟著動作、不動就停（只看肩膀和手）；12-19 拿掉靠左右、加右上角速度表；鏡頭影像只在這台裝置上處理，不錄影、不上傳 -->
+<!-- 街景踏步試作（2026-12-17，docs/街景環島_規劃.md）：兩手擺動、肩膀左右晃就往前走，快慢跟著動作、不動就停（只看肩膀和手）；12-19 拿掉靠左右、加右上角速度表；12-21 路邊冒出老闆、老闆娘、小狗、小貓的輪廓，手伸過去摸一下就消失（street-pals.js）；12-22 選長度：比全程長時，預留的重複區段多走幾趟，接回去用事先做好的併接段影片（#bridge）；鏡頭影像只在這台裝置上處理，不錄影、不上傳 -->
 
 <section id="intro" class="screen">
   <div class="card">
     <p class="tag">試作版</p>
     <h1>街景踏步</h1>
-    <p class="lead"><b>兩隻手擺動、肩膀左右晃</b>，就會沿著<span data-place>淡水金色水岸</span>往前走。<br>擺得快走得快、擺得慢走得慢，<b>停下來就停</b>。右上角的速度表會告訴你現在走多快。</p>
+    <p class="lead"><b>兩隻手擺動、肩膀左右晃</b>，就會沿著<span data-place>淡水金色水岸</span>往前走。<br>擺得快走得快、擺得慢走得慢，<b>停下來就停</b>。右上角的速度表會告訴你現在走多快。<br>路邊會冒出<b>老闆、小狗、小貓</b>，手往那一邊伸過去<b>摸一下</b>，他們就會開心地離開。</p>
     <ul class="notes">
       <li>身體不舒服、頭暈、喘不過氣，就<b>馬上停下來</b>。</li>
       <li>鏡頭的畫面<b>只在這台裝置上處理</b>，不錄影、不上傳。</li>
@@ -28,6 +28,14 @@
       <button type="button" data-route="tamsui" class="on">淡水金色水岸<br><small>303 公尺</small></button>
       <button type="button" data-route="kenting">墾丁大街<br><small>248 公尺</small></button>
     </div>
+    <div class="timesel lensel" role="group" aria-label="長度">
+      <span>長度</span>
+      <button type="button" data-len="0.5">半程</button>
+      <button type="button" data-len="1" class="on">全程</button>
+      <button type="button" data-len="2">約 2 倍</button>
+      <button type="button" data-len="3">約 3 倍</button>
+    </div>
+    <p id="len-note" class="small muted lennote"></p>
     <div class="timesel" role="group" aria-label="畫面上的自己">
       <span>畫面上的自己</span>
       <button type="button" data-me="outline" class="on">人形輪廓</button>
@@ -36,9 +44,10 @@
     </div>
     <div class="opts">
       <label><input type="checkbox" id="opt-voice" checked> 語音和踏步聲</label>
+      <label><input type="checkbox" id="opt-pals" checked> 路邊的老闆、小狗、小貓</label>
     </div>
     <button id="go" class="big">開始</button>
-    <p class="small">手機請<b>橫放</b>、立在桌上，放在前面 1～2 公尺；要拍得到<b>肩膀</b>（最好連兩隻手），拍不到腳沒關係。</p>
+    <p class="small">手機請<b>橫放</b>、立在桌上，放在前面 1～2 公尺；要拍得到<b>肩膀</b>，最好連<b>兩隻手往旁邊伸開</b>都拍得到（摸路邊的朋友要用），拍不到腳沒關係。</p>
     <p class="small muted" data-for="tamsui">第一次使用要下載約 90MB（辨識程式 20MB、街景 68MB，邊走邊下載），請用 Wi-Fi。</p>
     <p class="small muted" data-for="kenting" hidden>第一次使用要下載約 75MB（辨識程式 20MB、街景 54MB，邊走邊下載），請用 Wi-Fi。</p>
     <p class="small muted" data-for="tamsui">街景：淡水金色水岸約 303 公尺，依實景 AI 重建，步道上的人都拿掉了，招牌字不一定和現場一樣。原始照片：Mapillary 使用者 adsa562（2018-03-17），<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" rel="license noopener" target="_blank">CC BY-SA 4.0</a>；本段影片同樣以 CC BY-SA 4.0 授權。</p>
@@ -81,7 +90,6 @@
   </div>
   <div id="h-big" class="bignum" hidden></div>
   <div id="h-msg" class="caption"></div>
-  <div id="h-src" class="src">依實景 AI 重建｜照片：Mapillary adsa562，CC BY-SA 4.0</div>
   <div id="h-dbg" class="debug" hidden></div>
 </section>
 
@@ -95,6 +103,7 @@
 </section>
 
 <video id="road" class="road" muted playsinline preload="auto"></video>
+<video id="bridge" class="road" muted playsinline preload="auto"></video>
 <video id="cam" playsinline muted hidden></video>
 </body>
 </html>

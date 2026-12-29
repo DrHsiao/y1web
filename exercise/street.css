@@ -27,3 +27,7 @@
 /* ?debug 的數字移到左下，不要蓋住速度表 */
 .stage .debug { right: auto; left: 8px; top: auto; bottom: 64px; }
 .card a { color: var(--navy); }
+/* 12-22 選長度：比全程長、還沒有併接段的路線先不能選 */
+.lensel { margin-bottom: 6px; }
+.timesel button:disabled { opacity: .45; cursor: not-allowed; }
+.lennote { margin: 0 0 18px; max-width: 460px; }
