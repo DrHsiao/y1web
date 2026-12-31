@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="exercise.css?v=20261214z2">
 <link rel="stylesheet" href="street.css?v=20261222a">
 <script src="inapp.js?v=20261218b"></script>
-<script type="module" src="street.js?v=20261222b"></script>
+<script type="module" src="street.js?v=20261230a"></script>
 </head>
 <body>
 <!-- 街景踏步試作（2026-12-17，docs/街景環島_規劃.md）：兩手擺動、肩膀左右晃就往前走，快慢跟著動作、不動就停（只看肩膀和手）；12-19 拿掉靠左右、加右上角速度表；12-21 路邊冒出老闆、老闆娘、小狗、小貓的輪廓，手伸過去摸一下就消失（street-pals.js）；12-22 選長度：比全程長時，預留的重複區段多走幾趟，接回去用事先做好的併接段影片（#bridge）；鏡頭影像只在這台裝置上處理，不錄影、不上傳 -->
@@ -25,7 +25,7 @@
     </ul>
     <div class="timesel" role="group" aria-label="路線">
       <span>路線</span>
-      <button type="button" data-route="tamsui" class="on">淡水金色水岸<br><small>303 公尺</small></button>
+      <button type="button" data-route="tamsui" class="on">淡水金色水岸<br><small>243 公尺</small></button>
       <button type="button" data-route="kenting">墾丁大街<br><small>248 公尺</small></button>
     </div>
     <div class="timesel lensel" role="group" aria-label="長度">
@@ -48,9 +48,11 @@
     </div>
     <button id="go" class="big">開始</button>
     <p class="small">手機請<b>橫放</b>、立在桌上，放在前面 1～2 公尺；要拍得到<b>肩膀</b>，最好連<b>兩隻手往旁邊伸開</b>都拍得到（摸路邊的朋友要用），拍不到腳沒關係。</p>
-    <p class="small muted" data-for="tamsui">第一次使用要下載約 90MB（辨識程式 20MB、街景 68MB，邊走邊下載），請用 Wi-Fi。</p>
+    <p class="small muted" data-for="tamsui">第一次使用要下載約 75MB（辨識程式 20MB、街景 53MB，邊走邊下載），請用 Wi-Fi。</p>
+    <p class="small muted" data-for="tamsui_ai" hidden>第一次使用要下載約 90MB（辨識程式 20MB、街景 68MB，邊走邊下載），請用 Wi-Fi。</p>
     <p class="small muted" data-for="kenting" hidden>第一次使用要下載約 75MB（辨識程式 20MB、街景 54MB，邊走邊下載），請用 Wi-Fi。</p>
-    <p class="small muted" data-for="tamsui">街景：淡水金色水岸約 303 公尺，依實景 AI 重建，步道上的人都拿掉了，招牌字不一定和現場一樣。原始照片：Mapillary 使用者 adsa562（2018-03-17），<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" rel="license noopener" target="_blank">CC BY-SA 4.0</a>；本段影片同樣以 CC BY-SA 4.0 授權。</p>
+    <p class="small muted" data-for="tamsui">街景：淡水金色水岸約 243 公尺，參考實景照片用 3D 重建（招牌、鐵捲門、遠景由 AI 繪製），店家和擺設和現場不一樣。原始照片：Mapillary 使用者 adsa562（2018-03-17），<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" rel="license noopener" target="_blank">CC BY-SA 4.0</a>；本段影片同樣以 CC BY-SA 4.0 授權。</p>
+    <p class="small muted" data-for="tamsui_ai" hidden>街景：淡水金色水岸約 303 公尺，依實景 AI 重建，步道上的人都拿掉了，招牌字不一定和現場一樣。原始照片：Mapillary 使用者 adsa562（2018-03-17），<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" rel="license noopener" target="_blank">CC BY-SA 4.0</a>；本段影片同樣以 CC BY-SA 4.0 授權。</p>
     <p class="small muted" data-for="kenting" hidden>街景：墾丁大街（墾丁路）約 248 公尺，依實景 AI 重建，街上的人和車都拿掉了，招牌字不一定和現場一樣。原始照片：Mapillary 使用者 hcyen（2026-09-05），<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" rel="license noopener" target="_blank">CC BY-SA 4.0</a>；本段影片同樣以 CC BY-SA 4.0 授權。</p>
   </div>
 </section>

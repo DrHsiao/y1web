@@ -49,7 +49,7 @@
 //   走到 b 秒就換播併接段，播完接回 a 秒，多走幾趟才往終點走。兩支影片輪流當街景（S.cur），另一支先在旁邊載好、
 //   跳好位置，換的那一格兩邊是同一張照片，看不出接回去。不是跳回去重播。
 // - 走了幾公尺不再是「影片秒數 × 1.34」，改成累加（walkedM）：換影片時把走過的那段加進 S.mOff。
-// - 還沒有併接段的路線（淡水、墾丁），比全程長的選項先不能選（寫「製作中」）。
+// - 還沒有併接段的路線（墾丁），比全程長的選項先不能選（寫「製作中」）。
 // - 測試：?looptest 給沒有併接段的路線一段假的（同一支影片 100～106 秒當併接段，播完跳回 60 秒——
 //   只用來試換影片的程式，接回去那裡會跳）。
 // 測試：?sim 不開鏡頭（假人自己擺手：先普通、再快、再慢、停下來）；?debug 顯示數字；鍵盤 ↑／空白鍵＝踏一步。
@@ -68,12 +68,17 @@ const DEBUG = Q.has("debug"), SIM = Q.has("sim");
 // 12-18：換成修正版（補格程式修好、去晃動；舊檔 street-tamsui60-67e40248cb.mp4 留著）
 // 12-19 John「解決那根柱子後，開始做淡水的完整版」：換成完整版 303 公尺（照片 10→55，3 分 46 秒；60 公尺版 street-tamsui60-73261ee38c.mp4 留著）
 // 12-18 John「目前的街景踏步修正版可行，將墾丁的選項也加入」：路線可選；墾丁大街 248 公尺，Mapillary hcyen（2026-09-05），vp＝路的盡頭（行車記錄器拍的，比較低）
+// 12-30 John「檢查通過就換上遊戲」：淡水換成 Blender 3D 版 v6（243 公尺，32 格／秒）。重複區段＝第 147.15～243.15 公尺，
+//   兩頭的景物一模一樣，走到 b 直接接回去；併接段就用同一支影片的 109.813 秒起 3 秒（loop.src＝同一支）。
 const ROUTES = {
-  tamsui: { src: "media/street-tamsui303-c4f8bb8ad7.mp4", name: "淡水金色水岸", meters: 303, speed: 1.34, vp: [0.5, 0.42],
+  tamsui: { src: "media/street-tamsui243-b065fe8684.mp4", name: "淡水金色水岸", meters: 243, speed: 1.34, vp: [0.5, 0.34],
+            loop: { a: 112.813, b: 181.455, src: "media/street-tamsui243-b065fe8684.mp4", off: 109.813, dur: 3, name: "樹蔭步道" },
             credit: "照片：Mapillary adsa562，CC BY-SA 4.0" },
   kenting: { src: "media/street-kenting248-ecc3d60993.mp4", name: "墾丁大街", meters: 248, speed: 1.34, vp: [0.52, 0.63],
              road: "media/street-kenting248-ecc3d60993-road.json",
              credit: "照片：Mapillary hcyen，CC BY-SA 4.0" },
+  tamsui_ai: { src: "media/street-tamsui303-c4f8bb8ad7.mp4", name: "淡水金色水岸（舊版）", meters: 303, speed: 1.34, vp: [0.5, 0.42],
+               credit: "照片：Mapillary adsa562，CC BY-SA 4.0" },          // 不放選單，網址 ?route=tamsui_ai
 };
 let ROUTE = ROUTES[Q.get("route")] || ROUTES.tamsui;
 // 12-22 選長度：全程的幾倍。loop＝預留的重複區間 { a, b（主影片的秒數，a＝照片 A、b＝照片 B）, src（併接段影片）,

@@ -54,9 +54,10 @@ APPS: List[Dict[str, Any]] = [
      "tests": [("審核模式（全部動作和遊戲）", "/exercise/?preview")]},
     {"key": "street", "title": "街景踏步", "url": "/exercise/street.html", "icon": "pin", "status": TESTING,
      "desc": "兩隻手擺動、肩膀左右晃，就沿著街景往前走；擺得快走得快，停下來就停。路邊會冒出老闆、小狗、小貓，伸手摸一下。",
-     "note": "路線：淡水金色水岸 303 公尺、墾丁大街 248 公尺。12-22 加了選長度（半程／全程；約 2 倍、3 倍等重複區段做好才能選）。擎天崗製作中。",
+     "note": "路線：淡水金色水岸 243 公尺（12-30 換成 3D 版）、墾丁大街 248 公尺。可選長度：半程／全程；淡水可選約 2 倍、3 倍，墾丁等重複區段做好才能選。擎天崗製作中。",
      "files": ["exercise/street.html", "exercise/street.js", "exercise/street.css", "exercise/street-pals.js"],
      "tests": [("墾丁大街", "/exercise/street.html?route=kenting"),
+               ("淡水舊版 303 公尺", "/exercise/street.html?route=tamsui_ai"),
                ("不開鏡頭（假人自己走）", "/exercise/street.html?sim"),
                ("顯示數字", "/exercise/street.html?debug")]},
 ]
